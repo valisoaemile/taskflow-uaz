@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow UAZ - Gestion de Tickets</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar px-4 py-3">
+    <span class="navbar-brand fw-bold text-white" style="cursor:pointer" onclick="backToDashboard()">📋 TaskFlow UAZ</span>
+    <div id="nav-user-actions" class="d-none align-items-center gap-2 flex-wrap">
+      <button class="btn btn-outline-light btn-sm rounded-pill px-3" onclick="backToDashboard()">Projets</button>
+      <button class="btn btn-outline-light btn-sm rounded-pill px-3" onclick="openMesTickets()">Mes tickets</button>
+      <button class="btn btn-outline-light btn-sm rounded-pill px-3" onclick="openRecherche()">Recherche</button>
+      <button class="btn btn-outline-info btn-sm rounded-pill px-3" onclick="openStatsDashboard()">Tableau de bord</button>
+      <span id="user-display" class="text-light small mx-2"></span>
+      <button class="btn btn-outline-light btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#profileModal">Profil</button>
+      <button class="btn btn-danger btn-sm rounded-pill px-3" onclick="logout()">Déconnexion</button>
+    </div>
+  </nav>
+
+  <!-- AUTHENTIFICATION -->
+  
+  <div id="auth-section" class="container">
+    <div class="auth-card row g-0 shadow">
+      <div class="col-md-5 auth-side d-flex flex-column justify-content-center">
+        <h3 class="fw-bold text-white mb-2">Let's Get Started</h3>
+        <p class="small text-light opacity-75 mb-0">
+          Gérez vos projets, vos équipes et le suivi de vos tickets en toute sécurité avec TaskFlow UAZ.
+        </p>
+      </div>
+
+      <div class="col-md-7 p-4 p-md-5">
+        <!-- Connexion -->
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <h4 class="fw-bold mb-1">Login</h4>
+          <p class="small text-secondary mb-3">
+            Pas de compte ? <a href="#" class="text-info" onclick="switchAuthTab('register')">Sign up</a>
+          </p>
+          <div class="mb-3">
+            <label class="form-label small">Email</label>
+            <input type="email" id="login-email" class="form-control" placeholder="exemple@uaz.mg" required>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between">
+              <label class="form-label small">Mot de passe</label>
+              <a href="#" class="small text-info" onclick="switchAuthTab('forgot')">Oublié ?</a>
+            </div>
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn-purple w-100 mt-2">Se connecter</button>
+        </form>
+
+        <!-- Inscription -->
+        <form id="register-form" class="d-none" onsubmit="handleRegister(event)">
+          <h4 class="fw-bold mb-1">Create account</h4>
+          <p class="small text-secondary mb-3">
+            Déjà inscrit ? <a href="#" class="text-info" onclick="switchAuthTab('login')">Login</a>
+          </p>
+          <div class="row">
+            <div class="col-6 mb-2">
+              <label class="form-label small">Nom</label>
+              <input type="text" id="reg-nom" class="form-control" required>
+            </div>
+            <div class="col-6 mb-2">
+              <label class="form-label small">Prénom</label>
+              <input type="text" id="reg-prenom" class="form-control" required>
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Téléphone </label>
+            <input type="text" id="reg-tel" class="form-control" placeholder="034 12 345 67" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Email</label>
+            <input type="email" id="reg-email" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">Mot de passe</label>
+            <input type="password" id="reg-password" class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-purple w-100">S'inscrire</button>
+        </form>
+
+        <!-- Mot de passe oublié -->
+        <form id="forgot-form" class="d-none" onsubmit="handleForgotPassword(event)">
+          <h4 class="fw-bold mb-1">Mot de passe oublié</h4>
+          <p class="small text-secondary mb-3">
+            <a href="#" class="text-info" onclick="switchAuthTab('login')">← Retour</a>
+          </p>
+          <div class="mb-3">
+            <label class="form-label small">Email</label>
+            <input type="email" id="forgot-email" class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-purple w-100">Générer token (TTL 1h)</button>
+          <div id="reset-box" class="mt-3 d-none">
+            <p class="small text-info mb-1">Token : <strong id="display-reset-token"></strong></p>
+            <p class="small text-secondary mb-2">Lien : <a id="display-reset-link" href="#" class="text-info"></a></p>
+            <input type="password" id="new-password" class="form-control mb-2" placeholder="Nouveau mot de passe">
+            <button type="button" class="btn btn-purple btn-sm w-100" onclick="handleResetPassword()">Valider</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. MES PROJETS -->
+  <div id="dashboard-section" class="container mt-4 d-none">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h4 class="fw-bold mb-0">Mes Projets</h4>
+      <button class="btn btn-purple" data-bs-toggle="modal" data-bs-target="#newProjectModal">+ Nouveau Projet</button>
+    </div>
+    <div id="projects-list" class="row g-3"></div>
+  </div>
+
+  <!-- 2. TABLEAU KANBAN + INDICATEUR D6 ($facet) -->
+  <div id="board-section" class="container-fluid px-4 mt-4 d-none">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 p-3 project-card" style="cursor:default;">
+      <div>
+        <button class="btn btn-outline-light btn-sm rounded-pill me-2" onclick="backToDashboard()">← Retour</button>
+        <span id="board-title" class="h5 fw-bold align-middle"></span>
+        <span id="board-status" class="badge bg-primary ms-2"></span>
+        <span id="board-my-role" class="badge bg-secondary ms-1"></span>
+        <p id="board-desc" class="text-secondary small mb-0 mt-1"></p>
+      </div>
+      <div class="d-flex gap-2 mt-2 mt-md-0 flex-wrap">
+        <button class="btn btn-outline-light btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#membersModal">👥 Membres</button>
+        <button id="btn-edit-project" class="btn btn-outline-info btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#editProjectModal">✏️ Modifier projet</button>
+        <button id="btn-new-ticket" class="btn btn-purple btn-sm" data-bs-toggle="modal" data-bs-target="#newTicketModal">+ Ticket</button>
+        <button id="btn-delete-project" class="btn btn-outline-danger btn-sm rounded-pill" onclick="deleteCurrentProject()">Supprimer</button>
+      </div>
+    </div>
+
+    <!-- D6 : Tableau de bord du projet via $facet en une seule requête -->
+    <div id="facet-summary" class="p-3 mb-3 project-card d-flex flex-wrap gap-4 align-items-center" style="cursor:default;"></div>
+
+    <div class="row g-3">
+      <div class="col-md-3"><div class="kanban-col p-3"><h6 class="fw-bold small mb-3">📌 À faire</h6><div id="col-À faire"></div></div></div>
+      <div class="col-md-3"><div class="kanban-col p-3"><h6 class="fw-bold small text-info mb-3">⚙️ En cours</h6><div id="col-En cours"></div></div></div>
+      <div class="col-md-3"><div class="kanban-col p-3"><h6 class="fw-bold small text-warning mb-3">🔍 En validation</h6><div id="col-En validation"></div></div></div>
+      <div class="col-md-3"><div class="kanban-col p-3"><h6 class="fw-bold small text-success mb-3">✅ Terminé</h6><div id="col-Terminé"></div></div></div>
+    </div>
+  </div>
+
+  <!-- 3. MES TICKETS (INDEX ESR) -->
+  <div id="mes-tickets-section" class="container mt-4 d-none">
+    <h4 class="fw-bold mb-3">📌 Mes Tickets non terminés (triés par échéance — Index ESR)</h4>
+    <div id="mes-tickets-list" class="row g-3"></div>
+  </div>
+
+  <!-- 4. RECHERCHE PLEIN TEXTE ($text) -->
+  <div id="recherche-section" class="container mt-4 d-none">
+    <h4 class="fw-bold mb-3">🔎 Recherche de tickets (Index Texte)</h4>
+    <form onsubmit="handleSearch(event)" class="input-group mb-4" style="max-width:600px;">
+      <input type="text" id="search-query" class="form-control" placeholder="Mot-clé dans titre ou description (ex: URGENT, tâche...)" required>
+      <button class="btn btn-purple" type="submit">Rechercher</button>
+    </form>
+    <div id="search-results" class="row g-3"></div>
+  </div>
+
+  <!-- 5. TABLEAU DE BORD ANALYTIQUE (D1 à D5) -->
+  <div id="stats-section" class="container mt-4 d-none">
+    <h4 class="fw-bold mb-4">📊 Tableau de bord analytique (Pipelines d'agrégation D1 à D5)</h4>
+    <div class="row g-3">
+      <div class="col-md-6"><div class="p-3 project-card" style="cursor:default;"><h6 class="fw-bold text-info">D5. Avancement des projets (%)</h6><div id="stat-d5"></div></div></div>
+      <div class="col-md-6"><div class="p-3 project-card" style="cursor:default;"><h6 class="fw-bold text-info">D3. Charge de travail par membre</h6><div id="stat-d3"></div></div></div>
+      <div class="col-md-12"><div class="p-3 project-card" style="cursor:default;"><h6 class="fw-bold text-info">D1. Tickets par statut et par projet</h6><div id="stat-d1"></div></div></div>
+      <div class="col-md-6"><div class="p-3 project-card" style="cursor:default;"><h6 class="fw-bold text-danger">D2. Tickets en retard</h6><div id="stat-d2"></div></div></div>
+      <div class="col-md-6"><div class="p-3 project-card" style="cursor:default;"><h6 class="fw-bold text-warning">D4. Top 3 tickets les plus commentés</h6><div id="stat-d4"></div></div></div>
+    </div>
+  </div>
+
+  <!-- MODAL NOUVEAU PROJET -->
+  <div class="modal fade" id="newProjectModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" onsubmit="handleCreateProject(event)">
+        <div class="modal-header"><h5 class="modal-title">Nouveau Projet</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-3"><label class="form-label small">Nom du projet</label><input type="text" id="proj-nom" class="form-control" required></div>
+          <div class="mb-3"><label class="form-label small">Description</label><textarea id="proj-desc" class="form-control" required></textarea></div>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn btn-purple">Créer</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL MODIFIER PROJET -->
+  <div class="modal fade" id="editProjectModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" onsubmit="handleEditProject(event)">
+        <div class="modal-header"><h5 class="modal-title">Modifier le Projet</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-3"><label class="form-label small">Nom</label><input type="text" id="edit-proj-nom" class="form-control" required></div>
+          <div class="mb-3"><label class="form-label small">Description</label><textarea id="edit-proj-desc" class="form-control" required></textarea></div>
+          <div class="mb-3">
+            <label class="form-label small">Statut</label>
+            <select id="edit-proj-statut" class="form-select">
+              <option value="Actif">Actif</option>
+              <option value="Inactif">Inactif</option>
+              <option value="Archivé">Archivé</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn btn-purple">Enregistrer</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL MEMBRES -->
+  <div class="modal fade" id="membersModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title">Membres du Projet</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div id="members-list-display" class="mb-3 small"></div>
+          <hr class="border-secondary">
+          <label class="form-label small">Ajouter Admin (Propriétaire)</label>
+          <div class="input-group mb-3">
+            <input type="email" id="add-admin-email" class="form-control" placeholder="Email">
+            <button class="btn btn-purple" onclick="addMember('Administrateur')">Ajouter</button>
+          </div>
+          <label class="form-label small">Ajouter Membre (Propriétaire / Admin)</label>
+          <div class="input-group">
+            <input type="email" id="add-team-email" class="form-control" placeholder="Email">
+            <button class="btn btn-purple" onclick="addMember('Membre')">Ajouter</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NOUVEAU TICKET -->
+  <div class="modal fade" id="newTicketModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" onsubmit="handleCreateTicket(event)">
+        <div class="modal-header"><h5 class="modal-title">Nouveau Ticket</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-2"><label class="form-label small">Titre</label><input type="text" id="tick-titre" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label small">Description</label><textarea id="tick-desc" class="form-control" required></textarea></div>
+          <div class="mb-2"><label class="form-label small">Date d'estimation</label><input type="date" id="tick-date" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label small">Assigner à (Ctrl+clic pour plusieurs)</label><select id="tick-assignes" class="form-select" multiple></select></div>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn btn-purple">Créer</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DÉTAIL TICKET -->
+  <div class="modal fade" id="ticketDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title" id="detail-ticket-title"></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <p id="detail-ticket-desc"></p>
+          <div class="row mb-3 small text-secondary">
+            <div class="col-md-6"><strong>Estimation :</strong> <span id="detail-ticket-date"></span></div>
+            <div class="col-md-6">
+              <strong>Statut :</strong>
+              <select id="detail-ticket-status" class="form-select form-select-sm d-inline w-auto" onchange="changeTicketStatus()">
+                <option value="À faire">À faire</option>
+                <option value="En cours">En cours</option>
+                <option value="En validation">En validation</option>
+                <option value="Terminé">Terminé</option>
+              </select>
+            </div>
+          </div>
+          <p class="small text-secondary"><strong>Assignés :</strong> <span id="detail-ticket-assignees"></span></p>
+          <button id="btn-delete-ticket" class="btn btn-outline-danger btn-sm rounded-pill mb-3" onclick="deleteCurrentTicket()">Supprimer ce ticket</button>
+          <hr class="border-secondary">
+          <h6>💬 Commentaires (du plus ancien au plus récent)</h6>
+          <div id="comments-list" class="mb-3" style="max-height: 220px; overflow-y: auto;"></div>
+          <form id="form-add-comment" onsubmit="handleAddComment(event)" class="input-group gap-2">
+            <input type="text" id="new-comment-text" class="form-control" placeholder="Votre commentaire..." required>
+            <button class="btn btn-purple" type="submit">Envoyer</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PROFIL -->
+  <div class="modal fade" id="profileModal" tabindex="-1">
+    <div class="modal-dialog">
+      <form class="modal-content" onsubmit="handleUpdateProfile(event)">
+        <div class="modal-header"><h5 class="modal-title">Mon Profil</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-2"><label class="form-label small">Nom</label><input type="text" id="prof-nom" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label small">Prénom</label><input type="text" id="prof-prenom" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label small">Téléphone (034 12 345 67)</label><input type="text" id="prof-tel" class="form-control" required></div>
+          <div class="mb-2"><label class="form-label small">Email</label><input type="email" id="prof-email" class="form-control" required></div>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn btn-purple">Enregistrer</button></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
