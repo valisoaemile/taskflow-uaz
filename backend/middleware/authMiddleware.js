@@ -14,13 +14,13 @@ const protect = async (req, res, next) => {
     const token = authHeader.split(" ")[1];
     const decoded = jwt.verify(token, JWT_SECRET);
 
-    // Compatibilité avec decoded.userId ou decoded.id
+   
     const idStr = decoded.userId || decoded.id;
     if (!idStr || !ObjectId.isValid(idStr)) {
       return res.status(401).json({ erreur: "Token invalide (ID utilisateur incorrect)." });
     }
 
-    // Recherche via le driver officiel MongoDB sans exposer motDePasse
+   
     const user = await req.db.collection("users").findOne(
       { _id: new ObjectId(idStr) },
       { projection: { motDePasse: 0 } }
@@ -30,7 +30,7 @@ const protect = async (req, res, next) => {
       return res.status(401).json({ erreur: "Utilisateur non trouvé." });
     }
 
-    // Attache userId en string et l'objet complet pour les contrôleurs
+    
     req.user = {
       ...user,
       userId: user._id.toString()

@@ -1,14 +1,14 @@
-// Fampiasana ny base de données uaz_tickets
+
 use("uaz_tickets");
 
-// Fafana raha efa misy mba hadio tsara rehefa averina alefa ny script
+
 db.users.drop();
 db.projects.drop();
 db.tickets.drop();
 db.comments.drop();
 db.password_resets.drop();
 
-// 1. Collection USERS (Mpampiasa)
+
 db.createCollection("users", {
   validator: {
     $jsonSchema: {
@@ -26,15 +26,15 @@ db.createCollection("users", {
           bsonType: "string",
           pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
         },
-        motDePasse: { bsonType: "string", minLength: 10 } // Hash bcrypt foana
+        motDePasse: { bsonType: "string", minLength: 10 } 
       }
     }
   }
 });
-// Index unique mba tsy hisy email mitovy mihitsy
+
 db.users.createIndex({ email: 1 }, { unique: true });
 
-// 2. Collection PROJECTS (Tetikasa & Mpikambana)
+
 db.createCollection("projects", {
   validator: {
     $jsonSchema: {
@@ -62,7 +62,7 @@ db.createCollection("projects", {
   }
 });
 
-// 3. Collection TICKETS (Asa)
+
 db.createCollection("tickets", {
   validator: {
     $jsonSchema: {
@@ -85,7 +85,7 @@ db.createCollection("tickets", {
   }
 });
 
-// 4. Collection COMMENTS (Hevitra / Fanamarihana)
+
 db.createCollection("comments", {
   validator: {
     $jsonSchema: {
@@ -101,7 +101,7 @@ db.createCollection("comments", {
   }
 });
 
-// 5. Collection PASSWORD_RESETS (Fanovana tenimiafina)
+
 db.createCollection("password_resets", {
   validator: {
     $jsonSchema: {
@@ -118,28 +118,27 @@ db.createCollection("password_resets", {
 
 print("=== TEST DE VALIDATION ($jsonSchema) ===");
 
-// Fitsapana 1 : Telefaonina diso endrika (Code 121)
+
 try {
   db.users.insertOne({ nom: "Test", prenom: "User", telephone: "0341234567", email: "test@uaz.mg", motDePasse: "hash_long_12345" });
 } catch (e) {
   print("Refus 1 (Users - Téléphone invalide) : Code " + e.code + " - " + e.message);
 }
 
-// Fitsapana 2 : Statut projet tsy ao anaty enum (Code 121)
 try {
   db.projects.insertOne({ nom: "Proj", description: "Desc", statut: "Supprimé", proprietaireId: new ObjectId(), membres: [], creeLe: new Date() });
 } catch (e) {
   print("Refus 2 (Projects - Statut invalide) : Code " + e.code + " - " + e.message);
 }
 
-// Fitsapana 3 : Date d'estimation tsy tena type Date fa String (Code 121)
+
 try {
   db.tickets.insertOne({ projetId: new ObjectId(), titre: "Bug", description: "Desc", statut: "À faire", creeLe: new Date(), dateEstimation: "2026-12-31", creePar: new ObjectId(), assignes: [] });
 } catch (e) {
   print("Refus 3 (Tickets - Date invalide) : Code " + e.code + " - " + e.message);
 }
 
-// Fitsapana 4 : Commentaire tsy misy contenu (Code 121)
+
 try {
   db.comments.insertOne({ ticketId: new ObjectId(), auteurId: new ObjectId(), creeLe: new Date() });
 } catch (e) {

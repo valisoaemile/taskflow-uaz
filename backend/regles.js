@@ -9,7 +9,7 @@ function toObjectId(id) {
   return new ObjectId(String(id));
 }
 
-// Vérifie l'accès au projet dans le filtre MongoDB lui-même
+
 async function verifierAccesProjet(db, projetId, userId) {
   const pId = toObjectId(projetId);
   const uId = toObjectId(userId);
@@ -37,7 +37,7 @@ function verifierProjetActif(projet) {
   }
 }
 
-// Modifier un projet (Propriétaire ou Administrateur uniquement dans le filtre)
+
 async function modifierProjet(db, projetId, userId, { nom, description, statut }) {
   const pId = toObjectId(projetId);
   const uId = toObjectId(userId);
@@ -63,7 +63,7 @@ async function modifierProjet(db, projetId, userId, { nom, description, statut }
   return db.collection("projects").findOne({ _id: pId });
 }
 
-// Supprimer un projet en cascade (Propriétaire uniquement dans le filtre)
+
 async function supprimerProjet(db, projetId, userId) {
   const pId = toObjectId(projetId);
   const uId = toObjectId(userId);
@@ -92,13 +92,13 @@ async function supprimerProjet(db, projetId, userId) {
   return { message: "Projet, tickets et commentaires associés supprimés en cascade." };
 }
 
-// Ajouter un membre ou un administrateur selon la matrice des droits
+
 async function ajouterMembreProjet(db, projetId, userId, emailCible, roleSouhaite) {
   const pId = toObjectId(projetId);
   const uId = toObjectId(userId);
   const roleAttr = roleSouhaite === "Administrateur" ? "Administrateur" : "Membre";
 
-  // Si on ajoute un Administrateur, seul le Propriétaire est autorisé ; sinon Propriétaire ou Admin
+  
   const rolesAutorises = roleAttr === "Administrateur" ? ["Propriétaire"] : ["Propriétaire", "Administrateur"];
 
   const cible = await db.collection("users").findOne({ email: String(emailCible || "").toLowerCase().trim() });
@@ -125,7 +125,8 @@ async function ajouterMembreProjet(db, projetId, userId, emailCible, roleSouhait
   return { message: `${cible.prenom} ${cible.nom} ajouté en tant que ${roleAttr}.` };
 }
 
-// Retirer un membre ou administrateur selon la matrice des droits
+
+
 async function retirerMembreProjet(db, projetId, userId, membreCibleId) {
   const pId = toObjectId(projetId);
   const uId = toObjectId(userId);
@@ -150,7 +151,7 @@ async function retirerMembreProjet(db, projetId, userId, membreCibleId) {
     throw err;
   }
 
-  // Retirer un Admin -> Propriétaire uniquement ; retirer un Membre -> Propriétaire ou Admin
+  
   const rolesAutorises = cibleObj.role === "Administrateur" ? ["Propriétaire"] : ["Propriétaire", "Administrateur"];
 
   const res = await db.collection("projects").updateOne(
@@ -169,7 +170,7 @@ async function retirerMembreProjet(db, projetId, userId, membreCibleId) {
   return { message: "Membre retiré du projet." };
 }
 
-// Créer un ticket (Projet Actif + membre du projet + dateEstimation >= creeLe + assignés membres)
+
 async function creerTicket(db, userId, payload) {
   const { projet } = await verifierAccesProjet(db, payload.projetId, userId);
   verifierProjetActif(projet);
@@ -210,7 +211,7 @@ async function creerTicket(db, userId, payload) {
   return { _id: res.insertedId, ...ticket };
 }
 
-// Modifier un ticket (membre d'un projet Actif + vérification assignés et dateEstimation)
+
 async function modifierTicket(db, ticketId, userId, modifications) {
   const tId = toObjectId(ticketId);
   const ticket = await db.collection("tickets").findOne({ _id: tId });
@@ -255,7 +256,7 @@ async function modifierTicket(db, ticketId, userId, modifications) {
   return db.collection("tickets").findOne({ _id: tId });
 }
 
-// Supprimer un ticket : SEUL LE CRÉATEUR (creePar) peut le supprimer (filtre dans la requête)
+
 async function supprimerTicket(db, ticketId, userId) {
   const tId = toObjectId(ticketId);
   const uId = toObjectId(userId);
@@ -285,7 +286,7 @@ async function supprimerTicket(db, ticketId, userId) {
   return { message: "Ticket et commentaires associés supprimés." };
 }
 
-// Modifier un commentaire : SEUL L'AUTEUR (auteurId) peut le modifier (filtre dans la requête)
+
 async function modifierCommentaire(db, commentId, userId, contenu) {
   const cId = toObjectId(commentId);
   const uId = toObjectId(userId);
@@ -303,7 +304,7 @@ async function modifierCommentaire(db, commentId, userId, contenu) {
   return { message: "Commentaire modifié." };
 }
 
-// Supprimer un commentaire : SEUL L'AUTEUR (auteurId) peut le supprimer (filtre dans la requête)
+
 async function supprimerCommentaire(db, commentId, userId) {
   const cId = toObjectId(commentId);
   const uId = toObjectId(userId);
@@ -321,7 +322,7 @@ async function supprimerCommentaire(db, commentId, userId) {
   return { message: "Commentaire supprimé." };
 }
 
-// Mes tickets (Index ESR : assignes + statut + dateEstimation)
+
 async function getMesTickets(db, userId) {
   const uId = toObjectId(userId);
   return db.collection("tickets")
@@ -330,7 +331,7 @@ async function getMesTickets(db, userId) {
     .toArray();
 }
 
-// Recherche plein texte sécurisée ($text)
+
 async function rechercherTickets(db, userId, motCle) {
   const uId = toObjectId(userId);
   const terme = String(motCle || "").trim();

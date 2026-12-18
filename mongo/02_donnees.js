@@ -1,21 +1,21 @@
 use("uaz_tickets");
 
-// Fafana aloha izay angona teo mba tsy hisy doublon rehefa averina
+
 db.users.deleteMany({});
 db.projects.deleteMany({});
 db.tickets.deleteMany({});
 db.comments.deleteMany({});
 
-// Hash bcrypt tena izy ho an'ny tenimiafina "Password123!" (mba hahafahana miditra amin'ny App)
+
 const hashMotDePasse = "$2b$10$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW";
 
-// 1. Famoronana 6 Mpampiasa (Users)
-const u1 = new ObjectId(); // Propriétaire
-const u2 = new ObjectId(); // Administrateur
-const u3 = new ObjectId(); // Membre 1
-const u4 = new ObjectId(); // Membre 2
-const u5 = new ObjectId(); // Membre 3
-const u6 = new ObjectId(); // Hors projet (tsy ao anaty tetikasa mihitsy)
+
+const u1 = new ObjectId();
+const u2 = new ObjectId(); 
+const u3 = new ObjectId(); 
+const u4 = new ObjectId(); 
+const u5 = new ObjectId();
+const u6 = new ObjectId(); 
 
 db.users.insertMany([
   { _id: u1, nom: "Rakoto", prenom: "Rova", telephone: "034 11 222 33", email: "rova@uaz.mg", motDePasse: hashMotDePasse },
@@ -26,7 +26,7 @@ db.users.insertMany([
   { _id: u6, nom: "Hors", prenom: "Projet", telephone: "034 99 888 77", email: "externe@uaz.mg", motDePasse: hashMotDePasse }
 ]);
 
-// 2. Famoronana 3 Tetikasa (Actif, Inactif, Archivé)
+
 const p1 = new ObjectId(); // Actif
 const p2 = new ObjectId(); // Inactif
 const p3 = new ObjectId(); // Archivé
@@ -76,7 +76,7 @@ db.projects.insertMany([
   }
 ]);
 
-// 3. Famoronana 20 Tickets (misy 4 en retard, 1 sans assigné, ary ny statuts rehetra)
+
 const ticketsData = [];
 const statuts = ["À faire", "En cours", "En validation", "Terminé"];
 
@@ -111,7 +111,7 @@ for (let i = 1; i <= 20; i++) {
 }
 db.tickets.insertMany(ticketsData);
 
-// 4. Famoronana 30 Commentaires
+
 const commentsData = [];
 const auteurs = [u1, u2, u3, u4];
 for (let j = 1; j <= 30; j++) {

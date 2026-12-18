@@ -20,14 +20,14 @@ router.route("/:id")
   .patch(protect, modifierProjet)
   .delete(protect, supprimerProjet);
 
-// Gestion des membres et rôles
+
 router.route("/:id/membres")
   .get(protect, listerMembres)
   .post(protect, ajouterMembre);
 
 router.delete("/:id/membres/:membreId", protect, retirerMembre);
 
-// Tickets d'un projet + indicateur D6 ($facet)
+
 router.get("/:id/tickets", protect, listerTicketsProjet);
 
 module.exports = router;

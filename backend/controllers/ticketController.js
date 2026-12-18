@@ -1,6 +1,6 @@
 const { ObjectId } = require("mongodb");
 
-// GET /api/projets/:id/tickets (Tickets du projet + Indicateur D6 $facet)
+
 exports.listerTicketsProjet = async (req, res) => {
   try {
     const pId = new ObjectId(req.params.id);
@@ -11,7 +11,7 @@ exports.listerTicketsProjet = async (req, res) => {
 
     const tickets = await req.db.collection("tickets").find({ projetId: pId }).sort({ dateEstimation: 1 }).toArray();
 
-    // Indicateur D6 : $facet en une seule requête
+    
     const maintenant = new Date();
     const facetRes = await req.db.collection("tickets").aggregate([
       { $match: { projetId: pId } },
@@ -47,7 +47,7 @@ exports.listerTicketsProjet = async (req, res) => {
   }
 };
 
-// POST /api/tickets (Projet Actif + dateEstimation >= creeLe + assignés membres du projet)
+
 exports.creerTicket = async (req, res) => {
   try {
     const pId = new ObjectId(req.body.projetId);
@@ -140,7 +140,7 @@ exports.modifierTicket = async (req, res) => {
   }
 };
 
-// DELETE /api/tickets/:id (SEUL LE CRÉATEUR creePar peut supprimer)
+
 exports.supprimerTicket = async (req, res) => {
   try {
     const tId = new ObjectId(req.params.id);
@@ -156,7 +156,7 @@ exports.supprimerTicket = async (req, res) => {
     });
     if (!projet) return res.status(403).json({ erreur: "Suppression refusée : projet non Actif." });
 
-    // La règle est DANS le filtre MongoDB
+    
     const r = await req.db.collection("tickets").deleteOne({ _id: tId, creePar: uId });
     if (r.deletedCount === 0) {
       return res.status(403).json({ erreur: "Suppression refusée : seul le créateur du ticket peut le supprimer." });
@@ -169,7 +169,7 @@ exports.supprimerTicket = async (req, res) => {
   }
 };
 
-// GET /api/mes-tickets (Index ESR : assignes + statut + dateEstimation)
+
 exports.mesTickets = async (req, res) => {
   try {
     const uId = new ObjectId(req.user.userId);
@@ -183,7 +183,7 @@ exports.mesTickets = async (req, res) => {
   }
 };
 
-// GET /api/tickets/recherche?q=... (Index Texte $text)
+
 exports.rechercherTickets = async (req, res) => {
   try {
     const uId = new ObjectId(req.user.userId);

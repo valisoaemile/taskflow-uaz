@@ -12,7 +12,7 @@ async function connectDB() {
 
   const client = new MongoClient(uri);
   await client.connect();
-  dbInstance = client.db(); // Utilise automatiquement la base définie dans MONGODB_URI (uaz_tickets)
+  dbInstance = client.db(); 
   console.log(`MongoDB connecté avec succès (${dbInstance.databaseName}) !`);
   return dbInstance;
 }

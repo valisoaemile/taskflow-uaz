@@ -13,7 +13,7 @@ function genererToken(user) {
   );
 }
 
-// Traduction claire des erreurs MongoDB (Code 121 $jsonSchema, Code 11000 doublon)
+
 function gererErreur(res, err) {
   if (err.code === 121) {
     return res.status(400).json({ erreur: "Données invalides (validation $jsonSchema refusée - code 121)." });
@@ -24,7 +24,7 @@ function gererErreur(res, err) {
   return res.status(err.status || 500).json({ erreur: err.message || "Erreur serveur." });
 }
 
-// POST /api/auth/inscription
+
 exports.inscription = async (req, res) => {
   try {
     const { nom, prenom, telephone, email, motDePasse } = req.body;
@@ -54,7 +54,7 @@ exports.inscription = async (req, res) => {
   }
 };
 
-// POST /api/auth/connexion (Protégé contre l'injection NoSQL E6 : { "$ne": "" })
+
 exports.connexion = async (req, res) => {
   try {
     const { email, motDePasse } = req.body;
@@ -84,7 +84,7 @@ exports.connexion = async (req, res) => {
   }
 };
 
-// GET /api/profil
+
 exports.getProfil = async (req, res) => {
   try {
     const user = await req.db.collection("users").findOne(
@@ -98,7 +98,7 @@ exports.getProfil = async (req, res) => {
   }
 };
 
-// PATCH /api/profil
+
 exports.modifierProfil = async (req, res) => {
   try {
     const uId = new ObjectId(req.user.userId);
@@ -145,7 +145,7 @@ exports.motDePasseOublie = async (req, res) => {
   }
 };
 
-// POST /api/auth/reinitialiser-mot-de-passe
+
 exports.reinitialiserMotDePasse = async (req, res) => {
   try {
     const { jeton, nouveauMotDePasse } = req.body;

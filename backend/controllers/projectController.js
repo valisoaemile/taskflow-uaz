@@ -1,6 +1,6 @@
 const { ObjectId } = require("mongodb");
 
-// POST /api/projets
+
 exports.creerProjet = async (req, res) => {
   try {
     const uId = new ObjectId(req.user.userId);

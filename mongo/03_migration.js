@@ -1,17 +1,17 @@
 use("uaz_tickets");
 
-// 1. Maka ny propriétaire (Rova - u1) avy ao amin'ny users
+
 const proprietaire = db.users.findOne({ email: "rova@uaz.mg" });
 if (!proprietaire) {
   throw new Error("Propriétaire introuvable. Exécutez d'abord 02_donnees.js !");
 }
 
-// 2. Hamarino raha mbola misy ny collection taches alohan'ny hamindrana azy
+
 const nbTachesInitial = db.taches.countDocuments();
 if (nbTachesInitial === 0) {
   print("Attention : La collection 'taches' est vide ou déjà migrée. Exécutez 'mongosh examen_taches.js' si nécessaire.");
 } else {
-  // 3. Famoronana ilay tetikasa vaovao actif « Reprise de l'ancienne application »
+  
   const projetRepriseId = new ObjectId();
   db.projects.insertOne({
     _id: projetRepriseId,
@@ -25,13 +25,13 @@ if (nbTachesInitial === 0) {
     ]
   });
 
-  // 4. Fampiasana Aggregation Pipeline + $merge hamindrana ny 16 tâches ho tickets
+ 
   const quatorzeJoursMs = 14 * 24 * 3600 * 1000;
 
   db.taches.aggregate([
     {
       $project: {
-        _id: 0, // Avela ny MongoDB hamorona ObjectId vaovao
+        _id: 0,
         projetId: projetRepriseId,
         titre: "$titre",
         description: "Reprise de l'ancienne application",
@@ -57,7 +57,7 @@ if (nbTachesInitial === 0) {
     }
   ]);
 
-  // 5. Fanamarinana alohan'ny hanovana anarana (countDocuments)
+
   const nbTicketsMigres = db.tickets.countDocuments({ projetId: projetRepriseId });
   print("Nombre de tickets migrés vérifiés : " + nbTicketsMigres + " / " + nbTachesInitial);
 

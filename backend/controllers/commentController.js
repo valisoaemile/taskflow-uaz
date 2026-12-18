@@ -1,6 +1,6 @@
 const { ObjectId } = require("mongodb");
 
-// GET /api/tickets/:id/commentaires (du plus ancien au plus récent avec nom de l'auteur)
+
 exports.listerCommentaires = async (req, res) => {
   try {
     const tId = new ObjectId(req.params.id);
@@ -33,7 +33,7 @@ exports.listerCommentaires = async (req, res) => {
   }
 };
 
-// POST /api/tickets/:id/commentaires
+
 exports.ajouterCommentaire = async (req, res) => {
   try {
     const tId = new ObjectId(req.params.id);
@@ -65,7 +65,7 @@ exports.ajouterCommentaire = async (req, res) => {
   }
 };
 
-// PATCH /api/commentaires/:id (SEUL L'AUTEUR peut modifier - filtre dans la requête)
+
 exports.modifierCommentaire = async (req, res) => {
   try {
     const cId = new ObjectId(req.params.id);
@@ -86,7 +86,7 @@ exports.modifierCommentaire = async (req, res) => {
   }
 };
 
-// DELETE /api/commentaires/:id (SEUL L'AUTEUR peut supprimer - filtre dans la requête)
+
 exports.supprimerCommentaire = async (req, res) => {
   try {
     const cId = new ObjectId(req.params.id);

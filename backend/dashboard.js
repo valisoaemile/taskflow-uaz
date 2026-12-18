@@ -3,7 +3,7 @@ const { ObjectId } = require("mongodb");
 async function getTableauDeBord(db) {
   const maintenant = new Date();
 
-  // D1. Nombre de tickets par statut, pour chaque projet (avec le nom du projet)
+  
   const d1ParProjetEtStatut = await db.collection("tickets").aggregate([
     {
       $group: {
@@ -31,7 +31,7 @@ async function getTableauDeBord(db) {
     { $sort: { projetNom: 1, statut: 1 } }
   ]).toArray();
 
-  // D2. Tickets en retard (non terminés, date d'estimation dépassée)
+ 
   const d2TicketsEnRetard = await db.collection("tickets").aggregate([
     {
       $match: {
@@ -65,7 +65,7 @@ async function getTableauDeBord(db) {
     { $sort: { joursRetard: -1 } }
   ]).toArray();
 
-  // D3. Charge de travail : nombre de tickets non terminés assignés à chaque personne
+ 
   const d3ChargeTravail = await db.collection("tickets").aggregate([
     { $match: { statut: { $ne: "Terminé" } } },
     { $unwind: "$assignes" },
@@ -90,7 +90,7 @@ async function getTableauDeBord(db) {
     }
   ]).toArray();
 
-  // D4. Les 3 tickets les plus commentés, avec le nom de leur projet
+  
   const d4Top3Commentes = await db.collection("comments").aggregate([
     { $group: { _id: "$ticketId", nbCommentaires: { $sum: 1 } } },
     { $sort: { nbCommentaires: -1 } },
@@ -123,7 +123,7 @@ async function getTableauDeBord(db) {
     }
   ]).toArray();
 
-  // D5. Avancement de chaque projet : pourcentage de tickets terminés, arrondi à 1 décimale
+  
   const d5AvancementProjets = await db.collection("projects").aggregate([
     {
       $lookup: {
@@ -173,7 +173,7 @@ async function getTableauDeBord(db) {
   };
 }
 
-// D6. Tableau de bord d'un projet en une seule requête $facet (en haut du Kanban)
+
 async function getFacetProjet(db, projetId) {
   const pId = new ObjectId(String(projetId));
   const maintenant = new Date();
